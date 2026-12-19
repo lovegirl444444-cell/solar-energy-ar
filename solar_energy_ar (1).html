@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>سفر انرژی خورشید | واقعیت افزوده</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/AR-js-org/AR.js@3.4.7/three.js/build/ar-threex.js"></script>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <style>
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Tahoma,Arial,sans-serif;background:#101827}
+    #panel{position:fixed;z-index:5;top:10px;right:10px;left:10px;padding:12px 14px;border-radius:14px;background:#ffffffed;color:#142033;box-shadow:0 3px 18px #0003}
+    #panel h1{font-size:17px;margin:0 0 6px}
+    #panel p{font-size:13px;line-height:1.8;margin:0}
+    #hint{position:fixed;z-index:5;bottom:14px;right:10px;left:10px;text-align:center;padding:10px;border-radius:12px;background:#142033dd;color:white;font-size:13px}
+    .arjs-loader{height:100%;width:100%;position:fixed;top:0;left:0;background:#101827;z-index:4;display:flex;justify-content:center;align-items:center;color:white}
+    button{border:0;border-radius:10px;padding:8px 12px;background:#1463b5;color:#fff;font-family:inherit;margin-top:8px}
+    a{color:#075eaa}
+  </style>
+</head>
+<body>
+  <div id="panel">
+    <h1>☀️ سفر انرژی خورشید</h1>
+    <p id="caption">نشانگر Hiro را در قاب دوربین بگیرید. سپس مراحل را با دکمه تغییر دهید.</p>
+    <button id="next">مرحله بعد</button>
+    <button id="restart">از ابتدا</button>
+  </div>
+  <div id="hint">برای شروع، اجازه استفاده از دوربین را بدهید و نشانگر Hiro را اسکن کنید.</div>
+
+  <a-scene embedded vr-mode-ui="enabled:false"
+    renderer="logarithmicDepthBuffer:true; precision:medium"
+    arjs="sourceType:webcam; facingMode:environment; debugUIEnabled:false;">
+    <a-assets>
+      <a-mixin id="float" animation="property:position; to:0 1.15 0; dir:alternate; dur:1800; loop:true; easing:easeInOutSine"></a-mixin>
+    </a-assets>
+
+    <a-marker preset="hiro" smooth="true" smoothCount="10">
+      <!-- خورشید و پرتوها -->
+      <a-entity id="sun" position="0 1.25 0">
+        <a-sphere radius=".34" material="color:#FFD43B;emissive:#FF9F1C;emissiveIntensity:.65"></a-sphere>
+        <a-torus radius=".47" radius-tubular=".025" material="color:#FFB52E" rotation="90 0 0"></a-torus>
+        <a-entity position="0 .55 0">
+          <a-cone radius-bottom=".12" radius-top="0" height=".48" rotation="0 0 0" material="color:#FFE27A;opacity:.85"></a-cone>
+        </a-entity>
+      </a-entity>
+
+      <!-- دریا -->
+      <a-box position="0 0 -.15" width="2.1" height=".12" depth="1.25" material="color:#168BD2;roughness:.35"></a-box>
+      <a-text value="دریا" position="-.22 .16 .42" color="#FFFFFF" align="center" width="2"></a-text>
+
+      <!-- ابر -->
+      <a-entity id="cloud" position="0 1.45 -.15">
+        <a-sphere position="-.2 0 0" radius=".2" material="color:#F5FAFF"></a-sphere>
+        <a-sphere position="0 .08 0" radius=".25" material="color:#FFFFFF"></a-sphere>
+        <a-sphere position=".23 0 0" radius=".18" material="color:#F5FAFF"></a-sphere>
+      </a-entity>
+
+      <!-- قطره‌های باران -->
+      <a-entity id="rain" visible="false">
+        <a-sphere position="-.35 .72 .05" radius=".055" material="color:#4FC3F7"></a-sphere>
+        <a-sphere position="0 .58 .05" radius=".055" material="color:#4FC3F7"></a-sphere>
+        <a-sphere position=".35 .72 .05" radius=".055" material="color:#4FC3F7"></a-sphere>
+      </a-entity>
+
+      <!-- توربین بادی -->
+      <a-entity id="turbine" position=".72 .15 -.35" visible="false">
+        <a-cylinder height=".8" radius=".035" position="0 .4 0" material="color:#E8EEF5"></a-cylinder>
+        <a-sphere radius=".09" position="0 .83 0" material="color:#FFFFFF"></a-sphere>
+        <a-entity id="blades" position="0 .83 .02">
+          <a-box width=".09" height=".68" depth=".035" position="0 .34 0" material="color:#FFFFFF"></a-box>
+          <a-box width=".09" height=".68" depth=".035" position="0 -.34 0" material="color:#FFFFFF"></a-box>
+          <a-box width=".68" height=".09" depth=".035" position=".34 0 0" material="color:#FFFFFF"></a-box>
+          <a-box width=".68" height=".09" depth=".035" position="-.34 0 0" material="color:#FFFFFF"></a-box>
+        </a-entity>
+      </a-entity>
+
+      <!-- موج -->
+      <a-entity id="waves" visible="false">
+        <a-torus position="-.45 .17 .48" radius=".22" radius-tubular=".025" rotation="90 0 0" material="color:#8BE3FF"></a-torus>
+        <a-torus position=".15 .17 .48" radius=".28" radius-tubular=".025" rotation="90 0 0" material="color:#8BE3FF"></a-torus>
+      </a-entity>
+
+      <!-- لایه‌های زمین و سوخت فسیلی -->
+      <a-entity id="fossil" visible="false" position="-.65 -.25 -.25">
+        <a-box width="1.15" height=".22" depth=".75" position="0 0 0" material="color:#A66A3F"></a-box>
+        <a-box width="1.15" height=".18" depth=".75" position="0 -.2 0" material="color:#6E513D"></a-box>
+        <a-box width=".42" height=".12" depth=".24" position="-.18 -.12 .02" material="color:#242424"></a-box>
+        <a-cylinder radius=".09" height=".28" position=".28 -.12 .02" rotation="0 0 90" material="color:#252525"></a-cylinder>
+      </a-entity>
+      <a-text id="label" value="انرژی خورشید" position="0 -.48 .55" color="#FFFFFF" align="center" width="3"></a-text>
+    </a-marker>
+
+    <a-entity camera></a-entity>
+  </a-scene>
+
+  <script>
+    const stages = [
+      {title:"۱) خورشید و تبخیر", text:"نور خورشید آب دریا را گرم می‌کند. بخشی از آب تبخیر می‌شود و به شکل بخار بالا می‌رود.", rain:false, turbine:false, waves:false, fossil:false, cloud:true, label:"تبخیر آب"},
+      {title:"۲) تشکیل ابر", text:"بخار آب بالا می‌رود، سرد می‌شود و به قطره‌های ریز آب تبدیل می‌شود؛ ابر شکل می‌گیرد.", rain:false, turbine:false, waves:false, fossil:false, cloud:true, label:"تراکم بخار و تشکیل ابر"},
+      {title:"۳) بارش باران", text:"وقتی قطره‌های آب در ابر بزرگ و سنگین شوند، بارش رخ می‌دهد و آب به زمین بازمی‌گردد.", rain:true, turbine:false, waves:false, fossil:false, cloud:true, label:"بارش"},
+      {title:"۴) باد و موج", text:"گرم‌شدن نابرابر خشکی و دریا به اختلاف فشار هوا و وزش باد کمک می‌کند. باد روی سطح آب موج ایجاد می‌کند.", rain:false, turbine:true, waves:true, fossil:false, cloud:false, label:"باد و موج"},
+      {title:"۵) انرژی ذخیره‌شده در سوخت‌ها", text:"گیاهان با نور خورشید رشد می‌کنند. بقایای جانداران در گذر میلیون‌ها سال می‌توانند به سوخت فسیلی تبدیل شوند؛ انرژی آن‌ها هنگام سوختن آزاد می‌شود.", rain:false, turbine:false, waves:false, fossil:true, cloud:false, label:"سوخت‌های فسیلی"}
+    ];
+    let current = 0;
+    const $ = id => document.getElementById(id);
+    function showStage(){
+      const s = stages[current];
+      $("caption").textContent = s.title + " — " + s.text;
+      $("hint").textContent = "مرحله " + (current+1) + " از " + stages.length + " | نشانگر Hiro باید در دید دوربین باشد.";
+      $("rain").setAttribute("visible", s.rain);
+      $("turbine").setAttribute("visible", s.turbine);
+      $("waves").setAttribute("visible", s.waves);
+      $("fossil").setAttribute("visible", s.fossil);
+      $("cloud").setAttribute("visible", s.cloud);
+      $("label").setAttribute("value", s.label);
+      if(s.turbine) $("blades").setAttribute("animation","property:rotation; to:0 0 360; dur:1200; loop:true; easing:linear");
+      else $("blades").removeAttribute("animation");
+    }
+    $("next").addEventListener("click",()=>{current=(current+1)%stages.length;showStage();});
+    $("restart").addEventListener("click",()=>{current=0;showStage();});
+    showStage();
+  </script>
+</body>
+</html>
